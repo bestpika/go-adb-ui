@@ -2,7 +2,7 @@
 
 以 Go 與 Gio 開發的 Windows 桌面工具，供個人透過 ADB 同時監測多台 Android 裝置的 RAM，追蹤 App 記憶體用量，並在明確授權及安全限制下停止 App。核心目的是降低遊戲看廣告、跳到 Google Play 商店後，返回遊戲卻重新啟動的機率。
 
-> **目前狀態：規劃與開發文件已建立，程式尚未實作。** 本儲存庫目前沒有 `go.mod`、可執行程式或已通過的程式測試；下列功能與操作說明均為實作目標。
+> **目前狀態：規劃與開發文件已建立，程式尚未實作。** 本專案根目錄尚未建立 `go.mod`，也沒有本專案可執行程式或已通過的程式測試；本機 `gioview/` 為外部參考範例，不代表本專案已實作。下列功能與操作說明均為實作目標。
 
 ## 開發目的
 
@@ -84,6 +84,12 @@
 
 上述 Gio Windows 建置及純 Go SQLite 方案預設不需要額外 C 編譯器。若後續工具或競態測試需要額外工具鏈，必須先取得同意，不可自行安裝。
 
+### 介面實作參考
+
+- 介面實作須參考 [oligo/gioview](https://github.com/oligo/gioview) 的 `example/basic/` 範例，包含視窗事件迴圈、側邊導覽、頁面切換、分頁、確認視窗、選單及共用佈景；對應用途見 [介面設計](docs/DESIGN.md)。
+- 維持 Gio 官方元件優先；參考範例不等於已採用 `gioview` 套件。已查閱範例使用 Gio `v0.9.0`，與本專案規劃的 `v0.10.3` 不同，實作前須核對 API，不自動新增相依或改變版本。固定參考提交與使用界線見 [開發設計](docs/DEVELOPMENT.md)。
+- 使用者已將來源複製到根目錄 `gioview/`，僅供本機查閱；`.gitignore` 的 `/gioview/` 排除整個資料夾，不提交其內容、不設為子模組，也不作為建置或執行需求。未包含此資料夾的開發環境仍可由文件中的上游連結閱讀範例。
+
 ### 實作完成後的預定檢查方式
 
 以下命令供未來程式碼建立後使用，目前不能作為本儲存庫已可建置的證明。請在 PowerShell 的專案根目錄執行。
@@ -122,9 +128,9 @@ go build -trimpath -ldflags="-H windowsgui" -o .\dist\GoAdbUI.exe .\cmd\go-adb-u
 | 文件 | 用途 |
 | --- | --- |
 | [SPEC.md](SPEC.md) | 功能範圍、產品版號、資料定義、自動停止規則與驗收目標 |
-| [docs/DESIGN.md](docs/DESIGN.md) | 頁面、互動、狀態呈現及 Gio 元件使用原則 |
+| [docs/DESIGN.md](docs/DESIGN.md) | 頁面、互動、狀態呈現、Gio 元件原則及 gioview 範例對應 |
 | [docs/DB_SPEC.md](docs/DB_SPEC.md) | SQLite 資料模型、歷史保留、名稱快取與稽核 |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 架構、ADB 邊界、排程、版號與建置流程、測試及交付要求 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 架構、介面參考與相依界線、ADB 邊界、排程、版號與建置流程、測試及交付要求 |
 | [docs/RECOVERY.md](docs/RECOVERY.md) | 商店停用的原始狀態、正常還原與斷線／異常復原指引 |
 | [docs/PLAN.md](docs/PLAN.md) | 同一次完整交付的未完成待辦 |
 | [docs/MEMORY.md](docs/MEMORY.md) | 跨開發工作階段的決策與現況交接 |
