@@ -61,6 +61,15 @@
 | 商店暫時停用 | 關閉；每次遊戲工作階段獨立確認，不隨重開或重連自動套用 |
 | 最小化／關閉視窗 | 最小化繼續監測；關閉停止新操作、有界嘗試商店還原後離開，未完成者保留待復原紀錄 |
 
+## 產品版號
+
+- 格式為 `{四碼年}.{日序}.{升版次數}`，日期固定使用臺灣時間 UTC+8。
+- 日序為當年第幾天，從 1 開始、不補零；當日升版次數從 1 開始，同日每次要求升版加 1，跨日／跨年後的下一次升版重新從 1 計算。
+- **只有你明確要求「升版」時才變更版號**；修改、提交、建置、測試、啟動或換日均不自動升版，公開發佈也不會自行產生新號。
+- 例如 2026-10-18 兩次升版為 `2026.291.1`、`2026.291.2`，2026-10-19 再要求升版為 `2026.292.1`；這些僅為範例，不是已發佈版本。
+- 規劃由根目錄 `VERSION` 提供唯一版號，建置時嵌入執行檔，設定頁「關於」顯示相同資訊。目前尚未指定首個版號，也未建立 `VERSION` 或相關流程；本次文件更新不升版。
+- 升版不代表自動建立 Git 標籤、建置或公開發佈。完整規則見 [專案規格](SPEC.md)，建置與驗證契約見 [開發設計](docs/DEVELOPMENT.md)。
+
 ## 開發與編譯需求
 
 規劃查證日期：2026-10-18。實作時須固定相依版本並提交 `go.mod`、`go.sum`，不可把 `latest` 當作固定版本。
@@ -85,7 +94,7 @@ go vet ./...
 go test ./...
 ```
 
-預定的 Windows GUI 建置命令：
+預定的 Windows GUI 開發建置命令：
 
 ```powershell
 New-Item -ItemType Directory -Path .\dist -Force | Out-Null
@@ -93,6 +102,8 @@ go build -trimpath -ldflags="-H windowsgui" -o .\dist\GoAdbUI.exe .\cmd\go-adb-u
 ```
 
 `-H windowsgui` 用於隱藏主控台。正式驗收仍須實際啟動視窗、檢查中文顯示並連接測試裝置。
+
+上述命令尚未包含正式產品版號驗證與嵌入；正式交付須由待實作的建置流程讀取並驗證 `VERSION`，不得因建置而新增或改寫版號。未指定版號的開發建置顯示「開發版，未指定版號」，不可冒充正式產品版本。
 
 ## 首次使用的預定流程
 
@@ -110,13 +121,13 @@ go build -trimpath -ldflags="-H windowsgui" -o .\dist\GoAdbUI.exe .\cmd\go-adb-u
 
 | 文件 | 用途 |
 | --- | --- |
-| [SPEC.md](SPEC.md) | 功能範圍、資料定義、自動停止規則與驗收目標 |
+| [SPEC.md](SPEC.md) | 功能範圍、產品版號、資料定義、自動停止規則與驗收目標 |
 | [docs/DESIGN.md](docs/DESIGN.md) | 頁面、互動、狀態呈現及 Gio 元件使用原則 |
 | [docs/DB_SPEC.md](docs/DB_SPEC.md) | SQLite 資料模型、歷史保留、名稱快取與稽核 |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 架構、ADB 邊界、排程、測試與交付要求 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 架構、ADB 邊界、排程、版號與建置流程、測試及交付要求 |
 | [docs/RECOVERY.md](docs/RECOVERY.md) | 商店停用的原始狀態、正常還原與斷線／異常復原指引 |
 | [docs/PLAN.md](docs/PLAN.md) | 同一次完整交付的未完成待辦 |
 | [docs/MEMORY.md](docs/MEMORY.md) | 跨開發工作階段的決策與現況交接 |
-| [CHANGELOG.md](CHANGELOG.md) | 依日期整理的變更紀錄 |
+| [CHANGELOG.md](CHANGELOG.md) | 依產品版號或未發佈變更的提交日期整理變更紀錄 |
 
 文件使用臺灣正體中文、UTF-8 無 BOM 與 Windows 換行；Go 程式碼依 `gofmt` 格式。程式碼與文件分開提交，先程式碼、後文件，提交訊息採臺灣正體中文約定式提交且不含版號。
