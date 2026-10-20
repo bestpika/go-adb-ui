@@ -42,7 +42,7 @@
 - ADB 與 Android Studio 等工具可能共用伺服器，本工具不任意執行 `kill-server`。
 - 不內附、不自動下載 ADB，也不在未經同意下安裝或升級執行環境。
 
-完整行為與防護條件以 [專案規格](SPEC.md) 為準。
+完整行為與防護條件以 [專案規格](SPEC.md) 與 [開發前最終決策](docs/DECISIONS.md) 為準。名稱擷取已指定使用官方 AAPT2，允許安裝必要額外套件；Windows 支援基準為 Windows 10 22H2／Windows 11 x64。
 
 ## 規劃預設
 

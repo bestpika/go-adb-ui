@@ -14,11 +14,11 @@
 | 外部程序 | `os/exec`、context 取消、逾時及有限輸出 |
 | 日誌 | `log/slog`，搭配有界輪替與敏感資料遮蔽 |
 | 測試 | Go 標準測試、假 ADB、解析 fixtures、暫存 SQLite |
-| APK 解析 | 評估 `github.com/shogo82148/androidbinary`；僅為候選，未定版或宣稱相容 |
+| APK 名稱解析 | 官方 AAPT2 唯讀 dump；固定版本，含 base／語言 split 驗證 |
 
-實作須先驗證候選 parser 對現代資源、base／split APK 與正體中文的支援，再固定依賴。解析不支援時依規格退回可用名稱，不能默默安裝 Android SDK 分析工具或手機端 helper。
+使用者已指定 AAPT2 並允許必要套件安裝；不採用 Go APK parser 候選。須驗證現代資源、base／split 與正體中文，不支援時明示並回退，不安裝手機 helper。最終決策見 [開發前最終決策](DECISIONS.md)。
 
-Windows 的 Gio 與上述 SQLite 方案預設不需要 C 編譯器。任何額外 runtime、工具鏈安裝或升級須先取得同意。不得在提交中把未執行的測試寫成通過。
+Windows 的 Gio 與上述 SQLite 方案預設不需要 C 編譯器。使用者已允許安裝本專案必要額外套件；採官方來源、固定版本、最小安裝範圍，不擅自升級其他環境。不得在提交中把未執行的測試寫成通過。
 
 ### 1.1 gioview 介面參考契約
 
