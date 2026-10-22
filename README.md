@@ -2,7 +2,7 @@
 
 以 Go 與 Gio 開發的 Windows 桌面工具，供個人透過 ADB 同時監測多台 Android 裝置的 RAM，追蹤 App 記憶體用量，並在明確授權及安全限制下停止 App。核心目的是降低遊戲看廣告、跳到 Google Play 商店後，返回遊戲卻重新啟動的機率。
 
-> **目前狀態：規劃與開發文件已建立，程式尚未實作。** 本專案根目錄尚未建立 `go.mod`，也沒有本專案可執行程式或已通過的程式測試；本機 `gioview/` 為外部參考範例，不代表本專案已實作。下列功能與操作說明均為實作目標。
+> **目前版號：`2026.294.1`；主要功能已實作，尚未完整驗收或公開發佈。** 已接入監測、歷史、名稱、安全停止、遊戲保護、商店精確復原與救援。手機尚未實測，完整相容性及並行／Windows 操作驗收仍在進行。建立版號不會更新既有執行檔；`dist/` 舊產物尚未嵌入此版號。實際完成範圍與限制見 [驗證紀錄](docs/VALIDATION.md)，剩餘工作見 [待辦](docs/PLAN.md)。
 
 ## 開發目的
 
@@ -18,11 +18,12 @@
 - 外觀盡量接近 gioview 基本範例，提供淺色／深色切換；主要顯示驗證基準為 1920×1080、Windows 縮放 125%。
 - Android 8 以上，同時監測 2～4 台裝置，支援 USB 與 Wi-Fi。
 - 非 root 裝置具備主要功能；root 僅用於使用者同意後的補充監測。
-- RAM 總覽、App PSS 排行、指定 App 持續追蹤、趨勢與本機歷史。
+- RAM 總覽、核對使用者／UID／套件及 PID 生命週期的 App PSS 彙總排行、指定 App 持續追蹤、趨勢與本機歷史；共用 UID、未知與不完整用量分列，程序可展開，排行不作自動規則證據。
 - 手動停止 App，以及「App PSS 過高」和「全機可用 RAM 過低」兩類自動停止規則。
 - 受保護遊戲即使切到背景也不得被自動停止；遊戲期間追蹤程序與可取得的退出原因。
 - 選用「暫時停用 Google Play 商店」：當次確認、保存原始狀態、結束還原及異常復原，不需解除安裝更新。
 - App 名稱採本機 APK 解析優先、Google Play 選用補足，並支援自訂中文別名。
+- Play 僅手動單筆查詢，成功／失敗快取及退避會跨重開保留；可撤回同意或清除快取，不因重開自動重送。
 
 本次不包含儲存空間清理、清除 App 資料、APK 安裝、任意 Shell、root 殺程序、系統服務或其他桌面平台。
 
@@ -44,9 +45,9 @@
 
 完整行為與防護條件以 [專案規格](SPEC.md) 與 [開發前最終決策](docs/DECISIONS.md) 為準。名稱擷取已指定使用官方 AAPT2，允許安裝必要額外套件；Windows 支援基準為 Windows 10 22H2／Windows 11 x64。
 
-## 規劃預設
+## 目前預設
 
-下列為可調整的規劃預設，不代表已完成實作。
+以下預設已接入程式；完整功能的實作缺口與待驗證項目分開列於 [開發待辦](docs/PLAN.md)，不能以預設存在代表全部驗收完成。
 
 | 項目 | 預設 |
 | --- | --- |
@@ -70,14 +71,15 @@
 - 日序為當年第幾天，從 1 開始、不補零；當日升版次數從 1 開始，同日每次要求升版加 1，跨日／跨年後的下一次升版重新從 1 計算。
 - **只有你明確要求「升版」時才變更版號**；修改、提交、建置、測試、啟動或換日均不自動升版，公開發佈也不會自行產生新號。
 - 例如 2026-10-18 兩次升版為 `2026.291.1`、`2026.291.2`，2026-10-19 再要求升版為 `2026.292.1`；這些僅為範例，不是已發佈版本。
-- 規劃由根目錄 `VERSION` 提供唯一版號，建置時嵌入執行檔，設定頁「關於」顯示相同資訊。目前尚未指定首個版號，也未建立 `VERSION` 或相關流程；本次文件更新不升版。
+- 首版 `2026.294.1` 依使用者 2026-10-21 的明確要求建立：臺灣日期第 294 日、當日第一次升版。建置腳本唯讀驗證根目錄 `VERSION` 及既有稽核並嵌入執行檔，設定頁「關於」與啟動日誌同源；指定版號不表示驗收或發佈完成。
+- 後續僅在另取得升版要求後，才執行 `scripts/Bump-Version.ps1 -Expected <目前版號> -Confirmed`；首次缺號才使用 `missing`。`VERSION.history.json` 是耐久稽核而非第二來源；中斷或不一致時保留原件、停止操作，詳見 [開發設計](docs/DEVELOPMENT.md#91-產品版號與升版流程)。
 - 升版不代表自動建立 Git 標籤、建置或公開發佈。完整規則見 [專案規格](SPEC.md)，建置與驗證契約見 [開發設計](docs/DEVELOPMENT.md)。
 
 ## 開發與編譯需求
 
-規劃查證日期：2026-10-18。實作時須固定相依版本並提交 `go.mod`、`go.sum`，不可把 `latest` 當作固定版本。
+環境基準查證日期：2026-10-18；相依版本已固定於 `go.mod`、`go.sum`，不可把 `latest` 當作固定版本。
 
-| 元件 | 規劃基準 | 說明 |
+| 元件 | 目前基準 | 說明 |
 | --- | --- | --- |
 | Go | 1.27.2 | 已確認本機版本可符合下列相依需求 |
 | Gio | `gioui.org v0.10.3` | 官方 `widget/material` 與 `layout`；模組要求 Go 1.24.0 以上 |
@@ -93,9 +95,9 @@
 - 維持 Gio 官方元件優先；參考範例不等於已採用 `gioview` 套件。已查閱範例使用 Gio `v0.9.0`，與本專案規劃的 `v0.10.3` 不同，實作前須核對 API，不自動新增相依或改變版本。固定參考提交與使用界線見 [開發設計](docs/DEVELOPMENT.md)。
 - 使用者已將來源複製到根目錄 `gioview/`，僅供本機查閱；`.gitignore` 的 `/gioview/` 排除整個資料夾，不提交其內容、不設為子模組，也不作為建置或執行需求。未包含此資料夾的開發環境仍可由文件中的上游連結閱讀範例。
 
-### 實作完成後的預定檢查方式
+### 格式、靜態檢查與測試
 
-以下命令供未來程式碼建立後使用，目前不能作為本儲存庫已可建置的證明。請在 PowerShell 的專案根目錄執行。
+以下為目前檢查命令。請在 PowerShell 的專案根目錄執行。
 
 ```powershell
 go fmt ./...
@@ -103,20 +105,24 @@ go vet ./...
 go test ./...
 ```
 
-預定的 Windows GUI 開發建置命令：
+Windows GUI 開發建置命令：
 
 ```powershell
-New-Item -ItemType Directory -Path .\dist -Force | Out-Null
-go build -trimpath -ldflags="-H windowsgui" -o .\dist\GoAdbUI.exe .\cmd\go-adb-ui
+.\scripts\Build.ps1
+.\scripts\Smoke.ps1
 ```
 
 `-H windowsgui` 用於隱藏主控台。正式驗收仍須實際啟動視窗、檢查中文顯示並連接測試裝置。
 
 目前主要可供實機驗收的設備為使用者的 Nokia 8.1／Android 11／4 GB RAM；其他機型、Android 版本與 2～4 台同時監測仍屬支援及驗收目標，未取得設備或未執行的情境須標示未驗證，不以假 ADB 或模擬資料宣稱實機通過。實機操作仍須另取得當次同意。
 
-上述命令尚未包含正式產品版號驗證與嵌入；正式交付須由待實作的建置流程讀取並驗證 `VERSION`，不得因建置而新增或改寫版號。未指定版號的開發建置顯示「開發版，未指定版號」，不可冒充正式產品版本。
+建置腳本唯讀驗證與嵌入既有 `VERSION`；`-Release` 要求有效版號與一致稽核，不會改號。此次僅建立首版與整理文件，沒有重建或封裝；既有無版號產物需另外建置才能更新。Smoke 強制使用獨立暫存資料且禁止 ADB，截圖只擷取本程式視窗，不代表手機或所有 DPI 驗收。
 
-## 首次使用的預定流程
+## 首次使用
+
+完整官方來源、原生選檔與安全操作說明見 [首次設定指引](docs/SETUP.md)。選檔僅填入，另按驗證保存才執行工具版本查詢；取消保留原路徑。
+
+可用 PowerShell 7 執行 `pwsh -File scripts/Package.ps1` 產生同提交原碼、exe、文件、第三方原文與雜湊的可攜式開發包；須乾淨工作樹，不自動升版、不內附 ADB／AAPT2。見 [交付說明](docs/DELIVERY.md) 與 [第三方聲明](docs/THIRD_PARTY_NOTICES.md)。開發包不等於完整實機驗收。
 
 1. 自行安裝 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)。找不到 ADB 時，程式提供官方說明與路徑設定，不自動下載。
 2. 啟動程式並確認 ADB 路徑及版本。USB 連線需在手機開啟 USB 偵錯並同意 RSA 授權。
@@ -126,19 +132,25 @@ go build -trimpath -ldflags="-H windowsgui" -o .\dist\GoAdbUI.exe .\cmd\go-adb-u
 6. 選取受保護遊戲，視需要先依既有安全流程整理背景 App；遊戲切到商店時仍保留保護。
 7. 如需阻止商店開啟，另行確認影響後暫時停用商店；遊戲結束以一鍵還原回到原始狀態。此功能須通過裝置能力與復原檢查，不影響 Android 8 起的基本 RAM 監測支援。
 
-無線 ADB 僅應用於可信任網路。Google Play 查詢會將套件名稱傳送至 Google，未同意時不得執行背景查詢。
+無線 ADB 僅應用於可信任網路。設定頁可明確記憶最多 32 個連線 IP／埠，供手動填入；記憶、填入、移除或程式重開均不自動 connect／斷線，不保存配對碼。IP／埠可能改變，不能當成手機身分。Google Play 查詢會將套件名稱傳送至 Google，未同意時不得執行背景查詢。
 
 ## 開發文件
 
 | 文件 | 用途 |
 | --- | --- |
+| [CHANGELOG.md](CHANGELOG.md) | 依產品版號分類的變更及驗證限制 |
 | [SPEC.md](SPEC.md) | 功能範圍、產品版號、資料定義、自動停止規則與驗收目標 |
-| [docs/DESIGN.md](docs/DESIGN.md) | 頁面、互動、狀態呈現、Gio 元件原則及 gioview 範例對應 |
 | [docs/DB_SPEC.md](docs/DB_SPEC.md) | SQLite 資料模型、歷史保留、名稱快取與稽核 |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | 開發前決策與後續明確授權 |
+| [docs/DELIVERY.md](docs/DELIVERY.md) | 同提交封裝、來源與雜湊核對 |
+| [docs/DESIGN.md](docs/DESIGN.md) | 頁面、互動、狀態呈現、Gio 元件原則及 gioview 範例對應 |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 架構、介面參考與相依界線、ADB 邊界、排程、版號與建置流程、測試及交付要求 |
-| [docs/RECOVERY.md](docs/RECOVERY.md) | 商店停用的原始狀態、正常還原與斷線／異常復原指引 |
-| [docs/PLAN.md](docs/PLAN.md) | 同一次完整交付的未完成待辦 |
+| [docs/GAME_DIAGNOSTICS.md](docs/GAME_DIAGNOSTICS.md) | 遊戲診斷證據、限制與人工檢查 |
 | [docs/MEMORY.md](docs/MEMORY.md) | 跨開發工作階段的決策與現況交接 |
-| [CHANGELOG.md](CHANGELOG.md) | 依產品版號或未發佈變更的提交日期整理變更紀錄 |
+| [docs/PLAN.md](docs/PLAN.md) | 只保留未完成驗證與交付的 TODO |
+| [docs/RECOVERY.md](docs/RECOVERY.md) | 商店停用的原始狀態、正常還原與斷線／異常復原指引 |
+| [docs/SETUP.md](docs/SETUP.md) | 工具官方來源與首次安全設定 |
+| [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) | 第三方來源與授權界線 |
+| [docs/VALIDATION.md](docs/VALIDATION.md) | 各提交的實際測試、產物與未驗證限制 |
 
 文件使用臺灣正體中文、UTF-8 無 BOM 與 Windows 換行；Go 程式碼依 `gofmt` 格式。程式碼與文件分開提交，先程式碼、後文件，提交訊息採臺灣正體中文約定式提交且不含版號。

@@ -2,7 +2,7 @@
 
 ## 1. 文件狀態與用途
 
-本文件為待實作功能的開發及交付指引。使用者確認目標手機為 Nokia 8.1、Android 11、4 GB RAM，但本次僅更新文件，尚未透過 ADB 核對版本、驗證指令能力或對任何手機停用商店。完整契約見 [專案規格](../SPEC.md)、[資料庫規格](DB_SPEC.md) 及 [開發設計](DEVELOPMENT.md)。
+本文件說明已實作商店狀態機、介面及故障救援的使用與復原契約；假裝置整合測試不等於實機驗收。使用者確認目標手機為 Nokia 8.1、Android 11、4 GB RAM，尚未透過 ADB 核對當次能力或實測停用／還原。完整契約見 [專案規格](../SPEC.md)、[資料庫規格](DB_SPEC.md) 及 [開發設計](DEVELOPMENT.md)，證據與限制見 [驗證紀錄](VALIDATION.md)。
 
 - 目的為選用阻止遊戲廣告啟動 Google Play 商店，可能降低切換造成的記憶體壓力，但不保證遊戲不重啟。
 - 只限目前 Android 使用者的 Google Play 商店 `com.android.vending`，不是 Google Play 服務 `com.google.android.gms`。
