@@ -1,0 +1,6 @@
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf
+*.md text eol=crlf
+*.ps1 text eol=crlf
+*.json text eol=crlf
